@@ -1,1 +1,202 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAGA DONAT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(140deg,#07152d,#102d52,#07152d);
+ min-height:100vh;
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(90deg,#07152d,#173e68,#07152d);
+ border-bottom:2px solid #e6b94b;
+}
+.logo{font-size:30px;font-weight:900;color:#ffd45c}
+header p{color:#d8e4f5;margin:8px}
+.container{max-width:650px;margin:auto;padding:18px}
+.card{
+ background:#142b49;border:1px solid #315477;
+ border-radius:18px;padding:18px;margin:15px 0;
+ box-shadow:0 8px 25px #0005;
+}
+h2{color:#ffd45c;margin-top:0}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{
+ background:#203e60;border:1px solid #52769a;
+ border-radius:14px;padding:15px 8px;
+ color:white;font-size:17px;font-weight:bold;
+ cursor:pointer;
+}
+.game.active{border:2px solid #ffd45c;background:#31577d}
+input,select{
+ width:100%;padding:14px;margin:8px 0;
+ border:1px solid #55718e;border-radius:10px;
+ background:#091b31;color:white;font-size:16px;
+}
+button{
+ width:100%;padding:14px;border:0;border-radius:12px;
+ background:linear-gradient(90deg,#e5aa32,#ffdc70);
+ color:#17243a;font-size:16px;font-weight:bold;
+ cursor:pointer;margin-top:10px;
+}
+.package{
+ display:flex;justify-content:space-between;
+ background:#203e60;padding:13px;margin:8px 0;
+ border-radius:10px;cursor:pointer;border:1px solid transparent;
+}
+.package.active{border:2px solid #ffd45c}
+.small{font-size:13px;color:#bdcde0}
+footer{text-align:center;padding:25px;color:#9fb2c9}
+.snow{position:fixed;top:-10px;color:white;pointer-events:none;
+ animation:fall linear infinite;z-index:5}
+@keyframes fall{to{transform:translateY(110vh)}}
+</style>
+</head>
+<body>
 
+<header>
+ <div class="logo">❄ MAGA DONAT ❄</div>
+ <p>🎮 Донати бозиҳо — зуд, осон ва боэътимод</p>
+ <p>🎄 Соли нави 2027 муборак!</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+ <h2>🎮 Бозиро интихоб кунед</h2>
+ <div class="games">
+  <button class="game active" onclick="chooseGame('Free Fire',this)">🔥 Free Fire</button>
+  <button class="game" onclick="chooseGame('PUBG Mobile',this)">🎯 PUBG Mobile</button>
+ </div>
+</div>
+
+<div class="card">
+ <h2>💎 Бастаҳои донат</h2>
+ <div id="packages"></div>
+</div>
+
+<div class="card">
+ <h2>📝 Маълумоти фармоиш</h2>
+ <input id="playerId" placeholder="ID-и бозии худро нависед">
+ <input id="playerName" placeholder="Номи бозигар (ихтиёрӣ)">
+ <input id="telegram" placeholder="Username-и Telegram (масалан @username)">
+ <button onclick="sendOrder()">📩 Фармоиш додан</button>
+ <p class="small">Пас аз пахш кардан фармоиш дар Telegram кушода мешавад.</p>
+</div>
+
+<div class="card">
+ <h2>💳 Тарзҳои пардохт</h2>
+ <p>🏦 Душанбе Сити</p>
+ <p>🏦 Алиф</p>
+ <p class="small">Маълумоти пардохтро аз дастгирӣ гиред.</p>
+ <button onclick="support()">🆘 Дастгирӣ</button>
+</div>
+
+<div class="card">
+ <h2>🤝 Дӯстатро даъват кун</h2>
+ <p>Ба дӯстат пайванди MAGA DONAT-ро фирист.</p>
+ <button onclick="shareSite()">📤 Мубодила кардан</button>
+</div>
+
+<div class="card">
+ <h2>⭐ MAGA DONAT</h2>
+ <p>Ташаккур барои интихоби мо!</p>
+ <p class="small">Канал: @MagaDonatTJ</p>
+</div>
+
+</div>
+
+<footer>© 2027 MAGA DONAT — Ҳамаи ҳуқуқҳо ҳифз шудаанд.</footer>
+
+<script>
+let game='Free Fire';
+let selectedPackage='';
+
+const prices={
+ 'Free Fire':[
+ ['100 💎','15 сомонӣ'],
+ ['210 💎','30 сомонӣ'],
+ ['310 💎','45 сомонӣ'],
+ ['520 💎','75 сомонӣ'],
+ ['1060 💎','145 сомонӣ'],
+ ['Weekly Voucher','18.90 сомонӣ'],
+ ['Monthly Voucher','149.90 сомонӣ'],
+ ['Lite Voucher','5.90 сомонӣ']
+ ],
+ 'PUBG Mobile':[
+ ['60 UC','18 сомонӣ'],
+ ['325 UC','85 сомонӣ'],
+ ['660 UC','165 сомонӣ'],
+ ['1800 UC','420 сомонӣ'],
+ ['3850 UC','850 сомонӣ']
+ ]
+};
+
+function chooseGame(name,button){
+ game=name;selectedPackage='';
+ document.querySelectorAll('.game').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ showPackages();
+}
+
+function showPackages(){
+ const box=document.getElementById('packages');
+ box.innerHTML='';
+ prices[game].forEach(item=>{
+  const div=document.createElement('div');
+  div.className='package';
+  div.innerHTML='<b>'+item[0]+'</b><b>'+item[1]+'</b>';
+  div.onclick=()=>{
+   document.querySelectorAll('.package').forEach(x=>x.classList.remove('active'));
+   div.classList.add('active');
+   selectedPackage=item[0]+' — '+item[1];
+  };
+  box.appendChild(div);
+ });
+}
+
+function sendOrder(){
+ const id=document.getElementById('playerId').value.trim();
+ const name=document.getElementById('playerName').value.trim();
+ const tg=document.getElementById('telegram').value.trim();
+ if(!id||!selectedPackage){
+  alert('Лутфан ID ва бастаи донатро интихоб кунед!');
+  return;
+ }
+ const message=
+ 'Салом MAGA DONAT!%0A'+
+ 'Бозӣ: '+encodeURIComponent(game)+'%0A'+
+ 'Баста: '+encodeURIComponent(selectedPackage)+'%0A'+
+ 'ID: '+encodeURIComponent(id)+'%0A'+
+ 'Ном: '+encodeURIComponent(name)+'%0A'+
+ 'Telegram: '+encodeURIComponent(tg);
+ window.open('https://t.me/MagaDonatTJ_bot?text='+message,'_blank');
+}
+
+function support(){
+ window.open('https://t.me/MagaDonatTJ','_blank');
+}
+function shareSite(){
+ if(navigator.share){
+  navigator.share({title:'MAGA DONAT',text:'Ба MAGA DONAT ҳамроҳ шав!',url:location.href});
+ }else{
+  prompt('Пайванди сайт:',location.href);
+ }
+}
+for(let i=0;i<25;i++){
+ const s=document.createElement('div');
+ s.className='snow';s.textContent='❄';
+ s.style.left=Math.random()*100+'vw';
+ s.style.animationDuration=(5+Math.random()*8)+'s';
+ s.style.fontSize=(10+Math.random()*15)+'px';
+ document.body.appendChild(s);
+}
+showPackages();
+</script>
+</body>
+</html>
